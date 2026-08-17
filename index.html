@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی‌های ربات</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e); color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { max-width: 800px; width: 100%; background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border-radius: 20px; padding: 30px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
+        h1 { text-align: center; font-size: 2.5em; margin-bottom: 20px; color: #f0c040; text-shadow: 0 0 20px rgba(240,192,64,0.3); }
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 30px 0; }
+        .game-card { background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; border: 1px solid rgba(255,255,255,0.1); }
+        .game-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .game-card .emoji { font-size: 3em; display: block; margin-bottom: 10px; }
+        .game-card .name { font-size: 1.2em; font-weight: bold; }
+        #game-area { margin-top: 30px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 15px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        button { background: #f0c040; color: #1a1a2e; border: none; padding: 12px 30px; border-radius: 30px; font-size: 1.1em; font-weight: bold; cursor: pointer; transition: all 0.3s; margin: 5px; }
+        button:hover { transform: scale(1.05); background: #ffd966; }
+        .dice-display { font-size: 4em; margin: 20px 0; }
+        .result { font-size: 1.5em; margin: 15px 0; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; width: 100%; text-align: center; }
+        .hidden { display: none; }
+        .choice-buttons { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .choice-btn { font-size: 2em; padding: 10px 25px; background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.2); border-radius: 15px; cursor: pointer; transition: 0.3s; }
+        .choice-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.1); }
+        .wordle-input { display: flex; gap: 10px; margin: 15px 0; }
+        .wordle-input input { padding: 10px; border-radius: 10px; border: none; font-size: 1.2em; text-align: center; width: 150px; }
+        .wordle-input button { padding: 10px 20px; }
+        .hint { font-size: 1.2em; margin: 10px 0; }
+        .battle-status { display: flex; justify-content: space-around; width: 100%; margin: 15px 0; }
+        .warrior { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; min-width: 120px; text-align: center; }
+        .hp-bar { background: #333; height: 10px; border-radius: 5px; margin: 5px 0; }
+        .hp-fill { background: #4caf50; height: 100%; border-radius: 5px; transition: width 0.5s; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎮 بازی‌های ربات</h1>
+    <div class="game-grid">
+        <div class="game-card" onclick="showGame('dice')">
+            <span class="emoji">🎲</span>
+            <span class="name">تاس</span>
+        </div>
+        <div class="game-card" onclick="showGame('rps')">
+            <span class="emoji">✊</span>
+            <span class="name">سنگ کاغذ قیچی</span>
+        </div>
+        <div class="game-card" onclick="showGame('wordle')">
+            <span class="emoji">📝</span>
+            <span class="name">کلمه‌یاب</span>
+        </div>
+        <div class="game-card" onclick="showGame('battle')">
+            <span class="emoji">⚔️</span>
+            <span class="name">مبارزه جنگی</span>
+        </div>
+    </div>
+    <div id="game-area">
+        <p style="color: #aaa;">یک بازی را انتخاب کنید</p>
+    </div>
+</div>
+
+<script>
+    // ===== بازی تاس =====
+    function diceGame() {
+        let html = `<h3>🎲 تاس</h3><div class="dice-display" id="dice-result">⚀</div><button onclick="rollDice()">پرتاب</button>`;
+        document.getElementById('game-area').innerHTML = html;
+        rollDice();
+    }
+    function rollDice() {
+        const emojis = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+        let count = 0;
+        const interval = setInterval(() => {
+            const rand = Math.floor(Math.random()*6);
+            document.getElementById('dice-result').textContent = emojis[rand];
+            count++;
+            if(count > 10) {
+                clearInterval(interval);
+                const final = Math.floor(Math.random()*6);
+                document.getElementById('dice-result').textContent = emojis[final];
+            }
+        }, 100);
+    }
+
+    // ===== سنگ کاغذ قیچی =====
+    function rpsGame() {
+        const choices = { rock: '✊', paper: '📄', scissors: '✂️' };
+        let html = `<h3>✊ سنگ کاغذ قیچی</h3>
+            <div class="choice-buttons">
+                <button class="choice-btn" onclick="playRPS('rock')">✊</button>
+                <button class="choice-btn" onclick="playRPS('paper')">📄</button>
+                <button class="choice-btn" onclick="playRPS('scissors')">✂️</button>
+            </div>
+            <div id="rps-result" class="result"></div>`;
+        document.getElementById('game-area').innerHTML = html;
+    }
+    function playRPS(user) {
+        const choices = ['rock','paper','scissors'];
+        const emojis = { rock:'✊', paper:'📄', scissors:'✂️' };
+        const bot = choices[Math.floor(Math.random()*3)];
+        let result;
+        if(user === bot) result = 'مساوی 🤝';
+        else if((user==='rock' && bot==='scissors') || (user==='paper' && bot==='rock') || (user==='scissors' && bot==='paper'))
+            result = 'شما برنده شدید 🎉';
+        else result = 'ربات برنده شد 😔';
+        document.getElementById('rps-result').innerHTML = `
+            شما: ${emojis[user]} | ربات: ${emojis[bot]}<br>
+            <strong>${result}</strong>
+        `;
+    }
+
+    // ===== کلمه‌یاب =====
+    const words = ['سلام','دنیا','ایران','تهران','مادر','کتاب','دفتر','مدرسه','زیبا','عشق'];
+    let targetWord = '';
+    let attempts = 0;
+    function wordleGame() {
+        targetWord = words[Math.floor(Math.random()*words.length)];
+        attempts = 0;
+        let html = `<h3>📝 کلمه‌یاب</h3>
+            <p>یک کلمه ۵ حرفی حدس بزنید (۶ تلاش)</p>
+            <div class="wordle-input">
+                <input type="text" id="wordle-guess" maxlength="5" placeholder="کلمه">
+                <button onclick="guessWord()">حدس</button>
+            </div>
+            <div id="wordle-hints" class="hint"></div>
+            <div id="wordle-result"></div>`;
+        document.getElementById('game-area').innerHTML = html;
+    }
+    function guessWord() {
+        const input = document.getElementById('wordle-guess');
+        const guess = input.value.trim().toLowerCase();
+        if(guess.length !== 5) { alert('۵ حرف وارد کنید'); return; }
+        attempts++;
+        let hint = '';
+        for(let i=0; i<5; i++) {
+            if(guess[i] === targetWord[i]) hint += '🟢 ';
+            else if(targetWord.includes(guess[i])) hint += '🟡 ';
+            else hint += '⬛ ';
+        }
+        document.getElementById('wordle-hints').innerHTML += `<div>تلاش ${attempts}: ${hint}</div>`;
+        if(guess === targetWord) {
+            document.getElementById('wordle-result').innerHTML = `<span style="color:#4caf50;">🎉 برنده شدید! کلمه: ${targetWord}</span>`;
+            document.getElementById('wordle-guess').disabled = true;
+        } else if(attempts >= 6) {
+            document.getElementById('wordle-result').innerHTML = `<span style="color:#f44336;">😔 باختید! کلمه: ${targetWord}</span>`;
+            document.getElementById('wordle-guess').disabled = true;
+        }
+        input.value = '';
+    }
+
+    // ===== مبارزه جنگی =====
+    const warriors = [
+        {name:'شیرزن', emoji:'🦁', hp:100, attack:20, def:5},
+        {name:'اژدها', emoji:'🐉', hp:120, attack:25, def:3},
+        {name:'سامورایی', emoji:'⚔️', hp:90, attack:30, def:7},
+        {name:'کماندار', emoji:'🏹', hp:80, attack:35, def:2},
+        {name:'غول', emoji:'👹', hp:150, attack:15, def:10},
+        {name:'جادوگر', emoji:'🧙', hp:70, attack:40, def:1}
+    ];
+    let playerWarrior = null;
+    let botWarrior = null;
+    let battleActive = false;
+
+    function battleGame() {
+        let html = `<h3>⚔️ مبارزه جنگی</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:15px 0;">
+                ${warriors.map((w,i) => `<button onclick="selectWarrior(${i})">${w.emoji} ${w.name}</button>`).join('')}
+            </div>
+            <div id="battle-area"></div>`;
+        document.getElementById('game-area').innerHTML = html;
+    }
+    function selectWarrior(index) {
+        playerWarrior = {...warriors[index]};
+        botWarrior = {...warriors[Math.floor(Math.random()*warriors.length)]};
+        battleActive = true;
+        renderBattle();
+    }
+    function renderBattle() {
+        if(!battleActive) return;
+        const area = document.getElementById('battle-area');
+        area.innerHTML = `
+            <div class="battle-status">
+                <div class="warrior">
+                    <div>${playerWarrior.emoji} ${playerWarrior.name}</div>
+                    <div class="hp-bar"><div class="hp-fill" style="width:${(playerWarrior.hp/150)*100}%"></div></div>
+                    <div>HP: ${playerWarrior.hp}</div>
+                </div>
+                <div class="warrior">
+                    <div>${botWarrior.emoji} ${botWarrior.name}</div>
+                    <div class="hp-bar"><div class="hp-fill" style="width:${(botWarrior.hp/150)*100}%"></div></div>
+                    <div>HP: ${botWarrior.hp}</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button onclick="battleAction('attack')">⚔️ حمله</button>
+                <button onclick="battleAction('defend')">🛡️ دفاع</button>
+                <button onclick="battleAction('special')">💪 ویژه</button>
+            </div>
+            <div id="battle-log" class="result"></div>
+        `;
+    }
+    function battleAction(action) {
+        if(!battleActive) return;
+        let log = '';
+        // حمله بازیکن
+        let playerDamage = Math.max(1, playerWarrior.attack - Math.floor(botWarrior.def/2));
+        if(action === 'defend') {
+            playerWarrior.def += 10;
+            log += '🛡️ دفاع کردید. ';
+        } else if(action === 'special') {
+            if(Math.random() < 0.7) {
+                playerDamage = playerWarrior.attack * 2;
+                log += '💪 قدرت ویژه! ';
+            } else {
+                log += '💪 قدرت ویژه ناموفق! ';
+                playerDamage = 0;
+            }
+        }
+        if(playerDamage > 0) {
+            botWarrior.hp -= playerDamage;
+            log += `به ربات ${playerDamage} آسیب زدید. `;
+        }
+        if(botWarrior.hp <= 0) {
+            botWarrior.hp = 0;
+            battleActive = false;
+            log += '🎉 ربات نابود شد! شما برنده شدید!';
+            document.getElementById('battle-log').innerHTML = log;
+            renderBattle();
+            return;
+        }
+        // حمله ربات
+        let botDamage = Math.max(1, botWarrior.attack - Math.floor(playerWarrior.def/2));
+        playerWarrior.hp -= botDamage;
+        log += `ربات به شما ${botDamage} آسیب زد.`;
+        if(playerWarrior.hp <= 0) {
+            playerWarrior.hp = 0;
+            battleActive = false;
+            log += ' 😔 شما نابود شدید! باختید.';
+            document.getElementById('battle-log').innerHTML = log;
+            renderBattle();
+            return;
+        }
+        document.getElementById('battle-log').innerHTML = log;
+        renderBattle();
+    }
+
+    // ===== نمایش بازی =====
+    function showGame(game) {
+        switch(game) {
+            case 'dice': diceGame(); break;
+            case 'rps': rpsGame(); break;
+            case 'wordle': wordleGame(); break;
+            case 'battle': battleGame(); break;
+        }
+    }
+</script>
+</body>
+</html>
